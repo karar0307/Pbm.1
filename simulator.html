@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Insole Simulator | محاكي النعل الذكي</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--mut:#5d6878;--line:#dde2ea;--acc:#2f6fed;--acc2:#e8741a;--ok:#1f9d55;--bad:#d64545;--warn:#b57a00;--soft:#eef2f9}
+@media (prefers-color-scheme:dark){:root{--bg:#10141b;--card:#181e28;--fg:#e8ecf3;--mut:#9aa5b5;--line:#2a3342;--acc:#6b9bff;--acc2:#ff9a4d;--ok:#3ccf7e;--bad:#ff6b6b;--warn:#e6b43c;--soft:#1f2735}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55;font-size:15px}
+body.en ar,body.en .ar{display:none!important}
+body.ar en,body.ar .en{display:none!important}
+body.ar{direction:rtl}
+pre,.ltr,code{direction:ltr;text-align:left;unicode-bidi:plaintext}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:17px;margin:0}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+button,select,input{font:inherit;color:var(--fg)}
+button{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.on{background:var(--acc);color:#fff}
+select,input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+nav button{white-space:nowrap}
+main{max-width:1200px;margin:0 auto;padding:12px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.step{background:var(--soft);border-radius:10px;padding:10px}
+.step b{color:var(--acc)}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.row label{min-width:150px;color:var(--mut);font-size:13px}
+.row input[type=range]{flex:1;min-width:120px}
+.val{min-width:64px;font-variant-numeric:tabular-nums;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}
+canvas{width:100%;height:210px;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px}
+#map{height:330px}
+.m{background:var(--soft);border-radius:10px;padding:8px 10px}
+.m small{display:block;color:var(--mut);font-size:12px}
+.m b{font-size:18px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+pre{background:var(--soft);border-radius:10px;padding:10px;overflow-x:auto;font-size:12.5px;margin:6px 0}
+#serial{height:190px;overflow:auto;font-size:12px}
+svg text{fill:var(--fg);font-size:12px}
+svg .l{stroke:var(--fg);stroke-width:2;fill:none}
+svg .bx{fill:var(--soft);stroke:var(--fg);stroke-width:1.5}
+svg .acc{stroke:var(--acc);stroke-width:2;fill:none}
+svg .mut{fill:var(--mut)}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.bar{position:relative;height:26px;border-radius:8px;background:linear-gradient(90deg,#4a8cff33,#ff9a4d33);border:1px solid var(--line)}
+.bar i{position:absolute;top:-3px;width:4px;height:32px;background:var(--bad);border-radius:2px}
+.hint{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body class="en">
+<header>
+  <div class="top">
+    <h1><en>Smart Insole Simulator – GRF &amp; COP</en><ar>محاكي النعل الذكي – قوة رد الفعل ومركز الضغط</ar></h1>
+    <button id="langBtn" class="pri">العربية</button>
+  </div>
+  <nav id="nav">
+    <button data-tab="overview" class="on"><en>Overview</en><ar>نظرة عامة</ar></button>
+    <button data-tab="comp"><en>Components</en><ar>المكونات</ar></button>
+    <button data-tab="wire"><en>Wiring</en><ar>التوصيل</ar></button>
+    <button data-tab="sim"><en>Simulator</en><ar>المحاكي</ar></button>
+    <button data-tab="math"><en>Math</en><ar>الحسابات</ar></button>
+    <button data-tab="cal"><en>Calibration</en><ar>المعايرة</ar></button>
+    <button data-tab="guide"><en>Guide</en><ar>الدليل</ar></button>
+  </nav>
+</header>
+<main>
+
+<!-- ================= OVERVIEW ================= -->
+<section id="tab-overview" class="tab active">
+  <div class="card">
+    <h2><en>What is this project, in simple words?</en><ar>شنو هو المشروع بكلمات بسيطة؟</ar></h2>
+    <p><en>A pair of smart insoles (right and left). Each insole has <b>2 pressure sensors</b> (heel and forefoot). The sensors tell us how hard each part of the foot presses on the ground. From that we estimate how the body weight is shared between the feet, and where the "center of pressure" (COP) moves while standing or walking. Data goes to a computer over Bluetooth.</en>
+    <ar>زوج نعال ذكية (يمنى ويسرى). كل نعل فيه <b>حساسان للضغط</b> (الكعب ومقدّم القدم). الحساسات تخبرنا قدر شكد يضغط كل جزء من القدم على الأرض. من هذا نقدّر كيف يتوزع وزن الجسم بين القدمين، وين يتحرك «مركز الضغط» (COP) أثناء الوقوف أو المشي. والبيانات تنرسل للحاسوب عبر البلوتوث.</ar></p>
+    <div class="grid3">
+      <div class="step"><b>1</b> <en>Press: the foot presses the FSR sensor.</en><ar>الضغط: القدم تضغط على حساس FSR.</ar></div>
+      <div class="step"><b>2</b> <en>Electricity: more force → lower resistance → higher voltage on the divider.</en><ar>الكهرباء: قوة أكبر ← مقاومة أقل ← جهد أعلى على المجزّئ.</ar></div>
+      <div class="step"><b>3</b> <en>ESP32 reads the voltage as a number (0–4095).</en><ar>الـESP32 يقرأ الجهد كرقم (0–4095).</ar></div>
+      <div class="step"><b>4</b> <en>Math: number → resistance → conductance → force → COP position.</en><ar>الحساب: الرقم ← مقاومة ← توصيلية ← قوة ← موضع COP.</ar></div>
+      <div class="step"><b>5</b> <en>Bluetooth sends CSV lines (50 per second) to the computer for graphs.</en><ar>البلوتوث يرسل أسطر CSV (50 بالثانية) للحاسوب لرسم المنحنيات.</ar></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><en>System block diagram</en><ar>مخطط النظام</ar></h2>
+    <svg viewBox="0 0 760 250" width="100%" role="img">
+      <rect class="bx" x="10" y="20" width="200" height="90" rx="10"/>
+      <text class="en" x="20" y="42">Right insole</text><text class="ar" x="20" y="42">النعل الأيمن</text>
+      <text x="20" y="62" class="mut">FSR ×2 → divider → ESP32</text>
+      <text x="20" y="82" class="mut">GPIO34 · GPIO35 · 50 Hz</text>
+      <rect class="bx" x="10" y="140" width="200" height="90" rx="10"/>
+      <text class="en" x="20" y="162">Left insole</text><text class="ar" x="20" y="162">النعل الأيسر</text>
+      <text x="20" y="182" class="mut">FSR ×2 → divider → ESP32</text>
+      <text x="20" y="202" class="mut">GPIO34 · GPIO35 · 50 Hz</text>
+      <path class="acc" d="M210 65 L330 105 M210 185 L330 145"/>
+      <text class="en" x="236" y="104">Bluetooth (S / X)</text><text class="ar" x="236" y="104">بلوتوث (S / X)</text>
+      <rect class="bx" x="330" y="70" width="190" height="110" rx="10"/>
+      <text class="en" x="342" y="95">PC / phone</text><text class="ar" x="342" y="95">حاسوب / هاتف</text>
+      <text x="342" y="116" class="mut">CSV logger</text>
+      <text x="342" y="136" class="mut">k scale · SI · Sway</text>
+      <text x="342" y="156" class="mut">x_net · plots</text>
+      <path class="acc" d="M520 125 L570 125"/>
+      <rect class="bx" x="570" y="70" width="180" height="110" rx="10"/>
+      <text class="en" x="582" y="98">Outputs</text><text class="ar" x="582" y="98">المخرجات</text>
+      <text class="en" x="582" y="120" >GRF curves</text><text class="ar" x="582" y="120">منحنيات GRF</text>
+      <text class="en" x="582" y="140">COP path</text><text class="ar" x="582" y="140">مسار COP</text>
+      <text class="en" x="582" y="160">Symmetry Index</text><text class="ar" x="582" y="160">مؤشر التماثل</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><en>What it can and cannot do</en><ar>شنو يكدر وشنو ما يكدر يسوي</ar></h2>
+    <div class="grid2">
+      <div><h3 class="ok"><en>Can</en><ar>يكدر</ar></h3>
+        <ul>
+          <li><en>Compare left vs right loading (Symmetry Index).</en><ar>مقارنة تحميل اليمنى واليسرى (مؤشر التماثل).</ar></li>
+          <li><en>Show the heel → forefoot COP progression in walking.</en><ar>إظهار انتقال COP من الكعب لمقدّم القدم بالمشي.</ar></li>
+          <li><en>Show the double-hump (M) GRF shape.</en><ar>إظهار منحنى GRF بالذروتين (حرف M).</ar></li>
+          <li><en>Compare eyes open vs closed sway.</en><ar>مقارنة التأرجح بين العينين المفتوحتين والمغلقتين.</ar></li>
+        </ul></div>
+      <div><h3 class="bad"><en>Cannot</en><ar>ما يكدر</ar></h3>
+        <ul>
+          <li><en>Measure absolute body weight directly (sensors cover ~1.27 cm² each).</en><ar>قياس الوزن المطلق مباشرة (كل حساس يغطي ~1.27 سم²).</ar></li>
+          <li><en>Give side-to-side COP inside one foot (only 2 sensors on the midline).</en><ar>إعطاء COP جانبي داخل القدم الواحدة (حساسان فقط على خط المنتصف).</ar></li>
+          <li><en>Measure shear forces (vertical only).</en><ar>قياس قوى القص (العمودية فقط).</ar></li>
+          <li><en>Replace a lab force plate.</en><ar>استبدال منصة القوى المختبرية.</ar></li>
+        </ul></div>
+    </div>
+    <p class="hint"><en>Go to the <b>Simulator</b> tab to see it all working with live numbers.</en><ar>روح لتبويب <b>المحاكي</b> حتى تشوف كلشي يشتغل بأرقام حية.</ar></p>
+  </div>
+</section>
+
+<!-- ================= COMPONENTS ================= -->
+<section id="tab-comp" class="tab">
+  <div class="card">
+    <h2><en>Components and cost</en><ar>المكونات والكلفة</ar></h2>
+    <p class="hint"><en>Tick/untick items to see the budget change. Items marked "est." are estimates: update them with market prices.</en><ar>فعّل/ألغِ البنود حتى تشوف الميزانية تتغير. البنود الموسومة «تقدير» أسعارها تقريبية: حدّثوها بأسعار السوق.</ar></p>
+    <div class="tw"><table id="bom"></table></div>
+    <div class="row"><label><en>Team members</en><ar>عدد الأعضاء</ar></label><input id="members" type="number" min="1" max="30" value="10" style="width:80px"></div>
+    <div class="grid3">
+      <div class="m"><small><en>Total (IQD)</en><ar>المجموع (د.ع)</ar></small><b id="bomTotal">–</b></div>
+      <div class="m"><small><en>Per member (IQD)</en><ar>حصة الفرد (د.ع)</ar></small><b id="bomEach">–</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WIRING ================= -->
+<section id="tab-wire" class="tab">
+  <div class="card">
+    <h2><en>Wiring and signal chain (one foot)</en><ar>التوصيل وسلسلة الإشارة (قدم واحدة)</ar></h2>
+    <p class="hint"><en>Move the sliders: the numbers on the schematic update live.</en><ar>حرّك المنزلقات: الأرقام على المخطط تتحدث مباشرة.</ar></p>
+    <svg viewBox="0 0 760 450" width="100%" role="img">
+      <!-- rails -->
+      <path class="l" d="M30 150 V290"/><path class="l" d="M420 150 V290"/>
+      <text x="14" y="140">3V3</text><text x="408" y="140">GND</text>
+      <!-- circuit 1 -->
+      <path class="l" d="M30 150 H80"/><rect class="bx" x="80" y="132" width="100" height="36" rx="6"/><text x="98" y="155">FSR heel</text>
+      <path class="l" d="M180 150 H230 H270"/><circle cx="230" cy="150" r="4" fill="var(--fg)"/>
+      <rect class="bx" x="270" y="132" width="100" height="36" rx="6"/><text x="292" y="155">10 kΩ</text>
+      <path class="l" d="M370 150 H420"/>
+      <path class="acc" d="M230 150 V108 H480"/>
+      <text x="236" y="102" id="svg_v1">Vout</text>
+      <text x="84" y="188" id="svg_r1" class="mut">R</text>
+      <!-- circuit 2 -->
+      <path class="l" d="M30 290 H80"/><rect class="bx" x="80" y="272" width="100" height="36" rx="6"/><text x="92" y="295">FSR fore</text>
+      <path class="l" d="M180 290 H230 H270"/><circle cx="230" cy="290" r="4" fill="var(--fg)"/>
+      <rect class="bx" x="270" y="272" width="100" height="36" rx="6"/><text x="292" y="295">10 kΩ</text>
+      <path class="l" d="M370 290 H420"/>
+      <path class="acc" d="M230 290 V248 H480"/>
+      <text x="236" y="242" id="svg_v2">Vout</text>
+      <text x="84" y="328" id="svg_r2" class="mut">R</text>
+      <!-- ESP32 -->
+      <rect class="bx" x="480" y="60" width="260" height="360" rx="12"/>
+      <text x="560" y="84">ESP32 DevKit V1</text>
+      <text x="490" y="112">GPIO34 (ADC1)</text><text x="490" y="252">GPIO35 (ADC1)</text>
+      <text x="490" y="170" class="mut">3V3 → FSR rail</text><text x="490" y="330" class="mut">GND → 10 kΩ rail</text>
+      <text x="490" y="392">VIN (5 V)</text>
+      <!-- power -->
+      <rect class="bx" x="20" y="360" width="100" height="46" rx="8"/><text x="32" y="380">LiPo 3.7V</text><text x="32" y="396" class="mut">600 mAh</text>
+      <path class="l" d="M120 383 H150"/>
+      <rect class="bx" x="150" y="360" width="100" height="46" rx="8"/><text x="164" y="380">TP4056</text><text x="164" y="396" class="mut">charge+prot.</text>
+      <path class="l" d="M250 383 H280"/>
+      <rect class="bx" x="280" y="360" width="100" height="46" rx="8"/><text x="298" y="380">Boost</text><text x="298" y="396" class="mut">3.7→5 V</text>
+      <path class="acc" d="M380 383 H480"/>
+      <text x="384" y="376" id="svg_vin">VIN</text>
+      <text x="20" y="438" id="svg_pw"></text>
+    </svg>
+    <div class="grid2">
+      <div>
+        <div class="row"><label><en>Force on heel sensor (N)</en><ar>القوة على حساس الكعب (N)</ar></label><input id="w_f1" type="range" min="0" max="30" step="0.1" value="8"><span class="val" id="w_f1v"></span></div>
+        <div class="row"><label><en>Force on forefoot sensor (N)</en><ar>القوة على حساس المقدّم (N)</ar></label><input id="w_f2" type="range" min="0" max="30" step="0.1" value="5"><span class="val" id="w_f2v"></span></div>
+        <div class="row"><label><en>Battery voltage (V)</en><ar>جهد البطارية (V)</ar></label><input id="w_batt" type="range" min="3.3" max="4.2" step="0.05" value="3.7"><span class="val" id="w_battv"></span></div>
+        <div class="row"><label><en>Power path</en><ar>مسار التغذية</ar></label>
+          <select id="w_power"></select></div>
+      </div>
+      <div><pre id="w_out"></pre></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3><en>Pin table</en><ar>جدول المنافذ</ar></h3>
+    <div class="tw"><table>
+      <tr><th><en>Part</en><ar>الجزء</ar></th><th><en>Position (x,y) mm</en><ar>الموضع (x,y) مم</ar></th><th>ESP32</th><th><en>Wiring</en><ar>التوصيل</ar></th></tr>
+      <tr><td><en>FSR heel</en><ar>حساس الكعب</ar></td><td class="ltr">(0, −80)</td><td>GPIO34 (ADC1)</td><td><en>3V3 → FSR → node → GPIO34; node → 10 kΩ → GND; 100 nF node → GND</en><ar>3V3 ← FSR ← عقدة ← GPIO34؛ العقدة ← 10kΩ ← GND؛ مكثف 100nF من العقدة لـGND</ar></td></tr>
+      <tr><td><en>FSR forefoot</en><ar>حساس المقدّم</ar></td><td class="ltr">(0, +70)</td><td>GPIO35 (ADC1)</td><td><en>Same pattern on GPIO35</en><ar>نفس النمط على GPIO35</ar></td></tr>
+      <tr><td><en>Power</en><ar>التغذية</ar></td><td>–</td><td>VIN / GND</td><td><en>LiPo → TP4056 (protected) → boost 5 V → VIN</en><ar>LiPo ← TP4056 (بحماية) ← رافع 5V ← VIN</ar></td></tr>
+    </table></div>
+    <p class="hint"><en>Use ADC1 pins only. Wires: stranded copper, routed through the midfoot arch. Mount the battery in the ankle box, never under the foot.</en><ar>استخدموا منافذ ADC1 فقط. الأسلاك نحاس متعدد الشعيرات تمرّ عبر قوس القدم الأوسط. البطارية تُثبَّت بعلبة الكاحل وليس تحت القدم.</ar></p>
+  </div>
+</section>
+
+<!-- ================= SIMULATOR ================= -->
+<section id="tab-sim" class="tab">
+  <div class="grid2">
+    <div class="card">
+      <h2><en>Controls</en><ar>التحكم</ar></h2>
+      <div class="row"><label><en>Scenario</en><ar>السيناريو</ar></label><select id="s_scen"></select></div>
+      <div class="row"><label><en>Body mass (kg)</en><ar>كتلة الجسم (كغم)</ar></label><input id="s_mass" type="range" min="40" max="120" step="1" value="70"><span class="val" id="s_massv"></span></div>
+      <div class="row"><label><en>Stance width d (mm)</en><ar>عرض الوقوف d (مم)</ar></label><input id="s_d" type="range" min="100" max="400" step="10" value="200"><span class="val" id="s_dv"></span></div>
+      <div class="row"><label><en>Sensor coverage of foot load</en><ar>نسبة تغطية الحساس للحمل</ar></label><input id="s_cover" type="range" min="0.01" max="0.1" step="0.005" value="0.04"><span class="val" id="s_coverv"></span></div>
+      <div class="row"><label><en>ADC noise σ (mV)</en><ar>ضوضاء ADC σ (mV)</ar></label><input id="s_noise" type="range" min="0" max="40" step="1" value="6"><span class="val" id="s_noisev"></span></div>
+      <div class="row" id="asymRow"><label><en>Asymmetry (limp) %</en><ar>اللاتماثل (عرج) %</ar></label><input id="s_asym" type="range" min="0" max="60" step="1" value="35"><span class="val" id="s_asymv"></span></div>
+      <div class="row"><label><en>Left clock offset (ms)</en><ar>إزاحة ساعة اليسرى (ms)</ar></label><input id="s_off" type="range" min="0" max="200" step="5" value="0"><span class="val" id="s_offv"></span></div>
+      <div class="row"><label><en>Speed</en><ar>السرعة</ar></label><input id="s_speed" type="range" min="0.25" max="3" step="0.25" value="1"><span class="val" id="s_speedv"></span></div>
+      <div class="row"><label></label><span><input id="s_sat" type="checkbox" checked> <en>Real FSR/ADC saturation</en><ar>تشبّع FSR وADC الحقيقي</ar></span></div>
+      <div class="row"><label></label><span><input id="s_auto" type="checkbox" checked> <en>Auto per-subject scaling</en><ar>معايرة تلقائية لكل متطوع</ar></span></div>
+      <div class="row">
+        <button id="b_start" class="pri"><en>Start (S)</en><ar>ابدأ (S)</ar></button>
+        <button id="b_stop"><en>Stop (X)</en><ar>إيقاف (X)</ar></button>
+        <button id="b_reset"><en>Reset</en><ar>تصفير</ar></button>
+        <button id="b_scale"><en>Re-scale to body weight</en><ar>أعد المعايرة للوزن</ar></button>
+      </div>
+      <div class="row">
+        <button id="b_rec"><en>Record: off</en><ar>التسجيل: مطفأ</ar></button>
+        <button id="b_dl"><en>Download CSV</en><ar>تحميل CSV</ar></button>
+        <span class="badge" id="m_state"></span><span class="badge bad" id="m_sat" style="display:none"></span>
+      </div>
+      <p class="hint"><en>Tip: lower "Sensor coverage" or raise the mass to see sensor saturation. Turn off auto scaling then change the mass to see why per-subject calibration matters.</en><ar>نصيحة: نزّل «تغطية الحساس» أو ارفع الكتلة حتى تشوف تشبّع الحساس. أطفئ المعايرة التلقائية وغيّر الكتلة حتى تشوف ليش المعايرة لكل متطوع مهمة.</ar></p>
+    </div>
+    <div class="card">
+      <h2><en>Foot map (top view)</en><ar>خريطة القدمين (منظر علوي)</ar></h2>
+      <canvas id="map"></canvas>
+      <p class="hint"><en>Circles = sensors (bigger/redder = more force). Black dot = COP of each foot. Red cross = net COP of both feet.</en><ar>الدوائر = الحساسات (أكبر/أحمر = قوة أكبر). النقطة السوداء = COP لكل قدم. الصليب الأحمر = COP الصافي للقدمين.</ar></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><en>Live metrics</en><ar>القياسات الحية</ar></h2>
+    <div class="grid3">
+      <div class="m"><small><en>Right foot (%BW, est.)</en><ar>القدم اليمنى (%BW تقدير)</ar></small><b id="m_pr">–</b></div>
+      <div class="m"><small><en>Left foot (%BW, est.)</en><ar>القدم اليسرى (%BW تقدير)</ar></small><b id="m_pl">–</b></div>
+      <div class="m"><small><en>Symmetry Index (5 s)</en><ar>مؤشر التماثل (5 ث)</ar></small><b id="m_si">–</b></div>
+      <div class="m"><small><en>Estimated total GRF (N)</en><ar>GRF الكلي المقدَّر (N)</ar></small><b id="m_grf">–</b></div>
+      <div class="m"><small><en>True total GRF (N)</en><ar>GRF الكلي الحقيقي (N)</ar></small><b id="m_true">–</b></div>
+      <div class="m"><small><en>Estimation error</en><ar>خطأ التقدير</ar></small><b id="m_err">–</b></div>
+      <div class="m"><small><en>Scale factor s</en><ar>معامل المعايرة s</ar></small><b id="m_scale">–</b></div>
+      <div class="m"><small><en>COP path R (mm / 10 s)</en><ar>مسار COP يمين (مم / 10 ث)</ar></small><b id="m_yr">–</b></div>
+      <div class="m"><small><en>COP path L (mm / 10 s)</en><ar>مسار COP يسار (مم / 10 ث)</ar></small><b id="m_yl">–</b></div>
+      <div class="m"><small><en>Net COP x range (mm)</en><ar>مدى COP الصافي x (مم)</ar></small><b id="m_x">–</b></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><canvas id="cv_grf"></canvas></div>
+    <div class="card"><canvas id="cv_y"></canvas></div>
+    <div class="card"><canvas id="cv_mv"></canvas></div>
+    <div class="card"><canvas id="cv_x"></canvas></div>
+  </div>
+
+  <div class="card">
+    <h2><en>Virtual Bluetooth serial monitor</en><ar>شاشة البلوتوث التسلسلية الافتراضية</ar></h2>
+    <div class="row"><label><en>Show foot</en><ar>عرض القدم</ar></label><select id="s_ser"></select></div>
+    <pre id="serial"></pre>
+    <p class="hint ltr">t_ms,F_heel,F_fore,GRF,yCOP_mm</p>
+  </div>
+</section>
+
+<!-- ================= MATH ================= -->
+<section id="tab-math" class="tab">
+  <div class="card">
+    <h2>1) <en>From force to ADC and back</en><ar>من القوة إلى ADC والعودة</ar></h2>
+    <div class="row"><label><en>Force on sensor (N)</en><ar>القوة على الحساس (N)</ar></label><input id="a_f" type="range" min="0" max="30" step="0.1" value="8"><span class="val" id="a_fv"></span></div>
+    <div class="row"><label><en>Sensor gain (µS per N)</en><ar>كسب الحساس (µS لكل N)</ar></label><input id="a_g" type="range" min="40" max="200" step="1" value="100"><span class="val" id="a_gv"></span></div>
+    <div class="row"><label>K (N/µS)</label><input id="a_k" type="range" min="0.004" max="0.025" step="0.0005" value="0.01"><span class="val" id="a_kv"></span></div>
+    <pre id="a_out"></pre>
+  </div>
+  <div class="card">
+    <h2>2) <en>COP with two sensors</en><ar>COP بحساسين</ar></h2>
+    <div class="row"><label><en>Heel force (N)</en><ar>قوة الكعب (N)</ar></label><input id="b_h" type="range" min="0" max="30" step="0.1" value="12"><span class="val" id="b_hv"></span></div>
+    <div class="row"><label><en>Forefoot force (N)</en><ar>قوة المقدّم (N)</ar></label><input id="b_f" type="range" min="0" max="30" step="0.1" value="6"><span class="val" id="b_fv"></span></div>
+    <pre id="b_out"></pre>
+    <div class="bar"><i id="b_mark"></i></div>
+    <div class="row hint ltr" style="justify-content:space-between"><span>heel −80</span><span>0</span><span>fore +70</span></div>
+    <p class="hint"><en>With two sensors the COP is always on the line between them: only the front-back position (Y) is measured.</en><ar>بحساسين يبقى COP دائماً على الخط بينهما: نقيس الموضع الأمامي-الخلفي (Y) فقط.</ar></p>
+  </div>
+  <div class="card">
+    <h2>3) <en>Both feet: %BW, net COP, Symmetry Index</en><ar>القدمان معاً: %BW وCOP الصافي ومؤشر التماثل</ar></h2>
+    <div class="row"><label><en>Right foot GRF (N)</en><ar>GRF القدم اليمنى (N)</ar></label><input id="c_r" type="range" min="0" max="900" step="1" value="380"><span class="val" id="c_rv"></span></div>
+    <div class="row"><label><en>Left foot GRF (N)</en><ar>GRF القدم اليسرى (N)</ar></label><input id="c_l" type="range" min="0" max="900" step="1" value="306"><span class="val" id="c_lv"></span></div>
+    <div class="row"><label>d (mm)</label><input id="c_d" type="range" min="100" max="400" step="10" value="200"><span class="val" id="c_dv"></span></div>
+    <pre id="c_out"></pre>
+  </div>
+  <div class="card">
+    <h2>4) <en>Why the sensors are only "samples"</en><ar>ليش الحساسات مجرد «عينات»</ar></h2>
+    <div class="row"><label><en>Body mass (kg)</en><ar>كتلة الجسم (كغم)</ar></label><input id="d_m" type="range" min="40" max="120" value="70"><span class="val" id="d_mv"></span></div>
+    <div class="row"><label><en>Heel contact area (cm²)</en><ar>مساحة تماس الكعب (سم²)</ar></label><input id="d_a" type="range" min="8" max="40" value="22"><span class="val" id="d_av"></span></div>
+    <pre id="d_out"></pre>
+  </div>
+  <div class="card">
+    <h2><en>Formulas used</en><ar>المعادلات المستخدمة</ar></h2>
+<pre>Vout   = 3.3 · Rfixed / (R_FSR + Rfixed)
+R_FSR  = Rfixed · (3.3 − Vout) / Vout
+G      = 1 / R_FSR            (µS = 1e6 / R)
+F_i    = K_i · G_i
+GRF*   = F_heel + F_fore      (patch sum)
+GRF    = s · GRF*             (s = m·g / mean standing sum)
+y_COP  = (F_h·y_h + F_f·y_f) / (F_h + F_f)     y_h = −80, y_f = +70
+x_net  = (d/2) · (F_R − F_L) / (F_R + F_L)
+SI     = |F_R − F_L| / (0.5·(F_R + F_L)) · 100 %
+L      = Σ sqrt(Δx² + Δy²) ,  v = L / T</pre>
+  </div>
+</section>
+
+<!-- ================= CALIBRATION ================= -->
+<section id="tab-cal" class="tab">
+  <div class="card">
+    <h2><en>Static calibration with known weights</en><ar>المعايرة الاستاتيكية بأوزان معلومة</ar></h2>
+    <p class="hint"><en>A 12 mm rubber disc is placed on the sensor and weights are stacked. F = m·9.81. The FSR 402 range is about 0.2–20 N, so 5 kg (49 N) overloads it.</en><ar>يوضع قرص مطاط 12 مم فوق الحساس وتُكدَّس الأوزان. F = m·9.81. مدى FSR 402 حوالي 0.2–20 N، لذلك 5 كغم (49 N) تحمّله فوق طاقته.</ar></p>
+    <div class="row"><label><en>Sensor</en><ar>الحساس</ar></label><select id="c_sens"></select></div>
+    <div class="row"><label><en>Weights</en><ar>الأوزان</ar></label>
+      <label><input type="checkbox" class="cw" data-m="0.5" checked> 0.5 kg</label>
+      <label><input type="checkbox" class="cw" data-m="1" checked> 1 kg</label>
+      <label><input type="checkbox" class="cw" data-m="1.5" checked> 1.5 kg</label>
+      <label><input type="checkbox" class="cw" data-m="2" checked> 2 kg</label>
+      <label><input type="checkbox" class="cw" data-m="5"> 5 kg</label>
+    </div>
+    <div class="row"><label></label><label><input type="checkbox" id="c_hyst"> <en>Show unloading (hysteresis)</en><ar>إظهار التفريغ (Hysteresis)</ar></label></div>
+    <div class="row">
+      <button id="c_re"><en>Re-measure</en><ar>أعد القياس</ar></button>
+      <button id="c_apply" class="pri"><en>Apply K to this sensor</en><ar>طبّق K على هذا الحساس</ar></button>
+      <button id="c_auto"><en>Auto-calibrate all 4 sensors</en><ar>معايرة تلقائية للحساسات الأربعة</ar></button>
+    </div>
+    <div class="tw"><table id="c_tbl"></table></div>
+    <pre id="c_stat"></pre>
+    <canvas id="cv_cal"></canvas>
+    <p class="hint"><en>Honest target: error ≤ 10–15 % inside the calibrated range, with R² reported. The 5 % target is unrealistic for FSRs.</en><ar>الهدف الواقعي: خطأ ≤ 10–15 % داخل مدى المعايرة مع ذكر R². هدف 5 % غير واقعي للـFSR.</ar></p>
+  </div>
+</section>
+
+<!-- ================= GUIDE ================= -->
+<section id="tab-guide" class="tab">
+  <div class="card">
+    <h2><en>What was fixed vs. the first report</en><ar>شنو تصحّح مقارنة بالتقرير الأول</ar></h2>
+    <ul>
+      <li><en>Sensors sample local pressure (~1.27 cm²); the sum is not the body weight → per-subject scale factor, results in %BW.</en><ar>الحساسات تأخذ عينة ضغط موضعي (~1.27 سم²) والمجموع ليس الوزن ← معامل معايرة لكل متطوع ونتائج بـ%BW.</ar></li>
+      <li><en>Calibration only within the sensor range (0.5–2 kg), not 5 kg.</en><ar>المعايرة ضمن مدى الحساس فقط (0.5–2 كغم) وليس 5 كغم.</ar></li>
+      <li><en>COP reasoning corrected: it is a weighted average, not a plane-from-3-points argument.</en><ar>تصحيح تعليل COP: هو متوسط موزون وليس «ثلاث نقاط تحدد مستوياً».</ar></li>
+      <li><en>Firmware compile errors fixed; fixed 50 Hz timing; 8× oversampling; mV-based ADC read.</en><ar>إصلاح أخطاء الكود، توقيت ثابت 50 Hz، متوسط 8 قراءات، وقراءة ADC بالملي فولت.</ar></li>
+      <li><en>Coordinates unified in an anatomical frame (+Y toward toes).</en><ar>توحيد الإحداثيات بإطار تشريحي (+Y نحو الأصابع).</ar></li>
+      <li><en>Power: LiPo → boost 5 V → VIN (direct 3.7 V causes brownout).</en><ar>التغذية: LiPo ← رافع 5V ← VIN (توصيل 3.7V مباشرة يسبب انهيار الجهد).</ar></li>
+      <li><en>Sync of the two feet by a common start command; stated as approximate.</en><ar>مزامنة القدمين بأمر بدء موحد، ونعلن أنها تقريبية.</ar></li>
+      <li><en>Symmetry Index and Sway metrics defined with formulas.</en><ar>تعريف مؤشر التماثل ومؤشرات التأرجح بالمعادلات.</ar></li>
+      <li><en>Plan shortened to one week with a fallback.</en><ar>الخطة اختُصرت لأسبوع واحد مع بديل.</ar></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2><en>Experiments</en><ar>التجارب</ar></h2>
+    <div class="tw"><table>
+      <tr><th><en>Experiment</en><ar>التجربة</ar></th><th><en>Procedure</en><ar>الإجراء</ar></th><th><en>Measured</en><ar>المقاس</ar></th><th><en>Expected</en><ar>المتوقع</ar></th></tr>
+      <tr><td><en>1. Static standing</en><ar>1. الوقوف الثابت</ar></td><td><en>30 s on marked feet, eyes open then closed</en><ar>30 ث على علامات، عينان مفتوحتان ثم مغلقتان</ar></td><td>%BW, Y_COP path, x_net</td><td><en>More sway with eyes closed</en><ar>تأرجح أكبر بإغلاق العينين</ar></td></tr>
+      <tr><td><en>2. Normal gait</en><ar>2. المشي الطبيعي</ar></td><td><en>10 m at natural speed</en><ar>10 أمتار بسرعة طبيعية</ar></td><td>GRF(t), COP heel→fore, SI</td><td><en>M-shaped curve, near-symmetric</en><ar>منحنى M وتماثل تقريبي</ar></td></tr>
+      <tr><td><en>3. Asymmetric gait</en><ar>3. المشي غير المتماثل</ar></td><td><en>Simulated limp or heavy bag on one shoulder</en><ar>محاكاة عرج أو حقيبة ثقيلة على كتف</ar></td><td>SI, heel/fore ratio</td><td><en>High SI, load concentrated on one foot</en><ar>SI عالٍ وتركّز الحمل على قدم</ar></td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2><en>One-week plan</en><ar>خطة أسبوع واحد</ar></h2>
+    <div class="tw"><table>
+      <tr><th><en>Day</en><ar>اليوم</ar></th><th><en>Milestone</en><ar>المعلم</ar></th></tr>
+      <tr><td>1–2</td><td><en>Right foot complete: solder, mount, check readings</en><ar>القدم اليمنى كاملة: لحام وتثبيت وفحص القراءات</ar></td></tr>
+      <tr><td>3</td><td><en>Weights calibration, static standing test</en><ar>المعايرة بالأوزان وتجربة الوقوف</ar></td></tr>
+      <tr><td>4</td><td><en>Left foot, sync test</en><ar>القدم اليسرى واختبار المزامنة</ar></td></tr>
+      <tr><td>5</td><td><en>Walking experiments, CSV, plots</en><ar>تجارب المشي وCSV والرسوم</ar></td></tr>
+      <tr><td>6–7</td><td><en>Report, poster, rehearsal</en><ar>التقرير والبوستر والبروفة</ar></td></tr>
+    </table></div>
+    <p class="hint"><en>Fallback: present one working foot with real data; say the left foot is the next stage.</en><ar>بديل: اعرضوا قدماً واحدة بنتائج حقيقية وقولوا إن اليسرى مرحلة لاحقة.</ar></p>
+  </div>
+  <div class="card">
+    <h2><en>Expected committee questions</en><ar>أسئلة متوقعة من اللجنة</ar></h2>
+    <details><summary><en>Why doesn't the sum of the sensors equal body weight?</en><ar>ليش مجموع الحساسات ما يساوي الوزن؟</ar></summary><p><en>Each sensor covers ~1.27 cm² of a much larger contact area, so it samples local pressure. We convert to %BW with a per-subject scale factor and validate on another subject.</en><ar>كل حساس يغطي ~1.27 سم² من سطح تماس أكبر بكثير، فهو يأخذ عينة ضغط موضعي. نحوّل إلى %BW بمعامل لكل متطوع ونتحقق على متطوع ثاني.</ar></p></details>
+    <details><summary><en>How did you calibrate and why is the range limited?</en><ar>كيف عايرتم ولماذا المدى محدود؟</ar></summary><p><en>Weights of 0.5–2 kg (≈5–20 N) inside the FSR range, a linear fit per sensor, and R² reported. Higher loads saturate the sensor and the ADC.</en><ar>أوزان 0.5–2 كغم (≈5–20 N) ضمن مدى الحساس، انحدار خطي لكل حساس، وR² معلن. الأحمال الأعلى تُشبع الحساس وADC.</ar></p></details>
+    <details><summary><en>How is the sync between the feet ensured?</en><ar>كيف ضمنتم تزامن القدمين؟</ar></summary><p><en>One start command (S) resets both clocks. Residual offset may be tens of ms due to Bluetooth; we do not claim ms-level sync. Try the "Left clock offset" slider.</en><ar>أمر بدء واحد (S) يصفّر الساعتين. قد يبقى فرق بعشرات الميلي ثانية بسبب البلوتوث ولا نزعم تزامناً بالميلي ثانية. جرّبوا منزلق «إزاحة ساعة اليسرى».</ar></p></details>
+    <details><summary><en>What is the accuracy limit of COP?</en><ar>ما حدود دقة COP؟</ar></summary><p><en>With two sensors the COP lies on the line between them (1-D). It is used to compare cases, not as an absolute measurement.</en><ar>بحساسين يقع COP على الخط بينهما (بُعد واحد). نستخدمه للمقارنة بين الحالات وليس كقياس مطلق.</ar></p></details>
+    <details><summary><en>Why only two sensors per foot?</en><ar>ليش حساسان فقط لكل قدم؟</ar></summary><p><en>To cut cost and simplify construction in one week. We lose side-to-side COP inside the foot, partly recovered by the net COP of both feet.</en><ar>لتقليل الكلفة وتبسيط التنفيذ بأسبوع. نفقد COP الجانبي داخل القدم ونعوّضه جزئياً بـCOP الصافي للقدمين.</ar></p></details>
+    <details><summary><en>Why 50 Hz?</en><ar>لماذا 50 Hz؟</ar></summary><p><en>Most gait GRF content is below ~20 Hz; 50 Hz gives a safe Nyquist margin.</en><ar>معظم محتوى GRF بالمشي دون ~20 Hz، و50 Hz يعطي هامش Nyquist آمن.</ar></p></details>
+  </div>
+  <div class="card">
+    <h2><en>Glossary</en><ar>مصطلحات</ar></h2>
+    <ul>
+      <li><b>GRF</b> – <en>ground reaction force</en><ar>قوة رد فعل الأرض</ar></li>
+      <li><b>COP</b> – <en>center of pressure</en><ar>مركز الضغط</ar></li>
+      <li><b>FSR</b> – <en>force-sensitive resistor</en><ar>مقاومة حساسة للقوة</ar></li>
+      <li><b>ADC</b> – <en>analog-to-digital converter</en><ar>محوّل تماثلي رقمي</ar></li>
+      <li><b>SI</b> – <en>Symmetry Index</en><ar>مؤشر التماثل</ar></li>
+      <li><b>%BW</b> – <en>percent of body weight</en><ar>نسبة من وزن الجسم</ar></li>
+      <li><b>Sway</b> – <en>COP movement while standing</en><ar>حركة COP أثناء الوقوف</ar></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var lang='en';
+function T(en,ar){return lang==='ar'?ar:en}
+var G=9.81,RF=10000,MVMIN=50,MVMAX=3100,NAVG=8,MINLOAD=5,YP=[-80,70],TS=1.1;
+function clamp(x,a,b){return Math.min(b,Math.max(a,x))}
+function ss(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function gauss(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function fmt(x,d){if(d===undefined)d=1;return isFinite(x)?x.toFixed(d):'nan'}
+function pm(x,m){return((x%m)+m)%m}
+
+/* ---------------- state ---------------- */
+var S={mass:70,d:200,cover:0.04,noise:6,scen:'stand_open',speed:1,asym:35,sat:true,offMs:0,auto:true,
+  gain:{R:[108,95],L:[92,103]},K:{R:[0.01,0.01],L:[0.01,0.01]},scale:25,running:true,rec:false,t:0,next:0,tStart:0};
+var buf=[],rec=[],serR=[],serL=[];
+
+/* ---------------- model ---------------- */
+function nz(t,k){return(Math.sin(6.2832*(0.31+0.07*k)*t+k*1.7)+0.6*Math.sin(6.2832*(0.77+0.05*k)*t+k*2.9)+0.4*Math.sin(6.2832*(1.3+0.03*k)*t+k))/2}
+function stanceF(tau,duty,amp){
+  var dur=duty*TS;if(tau<0||tau>=dur)return{f:0,s:1};
+  var s=tau/dur,w=ss(0,0.08,s)*ss(0,0.08,1-s);
+  var g=Math.exp(-Math.pow((s-0.25)/0.25,2))+Math.exp(-Math.pow((s-0.75)/0.25,2));
+  return{f:amp*1.15*g*w,s:s};
+}
+function truth(t){
+  var W=S.mass*G,sc=S.scen,FR,FL,hR,hL;
+  if(sc==='stand_open'||sc==='stand_closed'){
+    var A=sc==='stand_closed'?1.8:1,tot=W*(1+0.01*A*nz(t,3)),sh=0.5+0.03*A*nz(t,1);
+    FR=tot*sh;FL=tot*(1-sh);hR=0.55+0.07*A*nz(t,2);hL=0.55+0.07*A*nz(t,4);
+  }else{
+    var a=sc==='gait_asym'?S.asym/100:0;
+    var r=stanceF(pm(t,TS),0.6+0.04*a,1+0.25*a),l=stanceF(pm(t-TS/2,TS),0.6-0.12*a,1-a);
+    FR=W*r.f;FL=W*l.f;hR=1-ss(0.12,0.62,r.s);hL=1-ss(0.12,0.62,l.s);
+  }
+  return{FR:FR,FL:FL,hR:hR,hL:hL};
+}
+/* sensor + divider + ADC + firmware chain. Returns firmware force (K*G), mV, counts */
+function chain(Fp,gain,K,noise,sat){
+  var Fe=sat?(Fp<=12?Fp:12+8*Math.tanh((Fp-12)/8)):Fp;
+  var Gus=gain*Fe,Rf=Gus>0.001?1e6/Gus:1e9;
+  var v=3300*RF/(Rf+RF);
+  v+=gauss()*noise/Math.sqrt(NAVG);
+  v=clamp(v,0,3300);
+  var out=0;
+  if(v>=MVMIN){var m=Math.min(v,MVMAX),r=RF*((3300-m)/m);out=(1e6/r)*K}
+  return{mv:v,F:out,counts:Math.round(v/3300*4095),Fe:Fe};
+}
+function sample(t){
+  var tr=truth(t),o={t:t,tL:t+S.offMs/1000,FRt:tr.FR,FLt:tr.FL};
+  ['R','L'].forEach(function(f){
+    var F=f==='R'?tr.FR:tr.FL,h=f==='R'?tr.hR:tr.hL;
+    var Fp=[F*h*S.cover,F*(1-h)*S.cover];
+    var c=[chain(Fp[0],S.gain[f][0],S.K[f][0],S.noise,S.sat),chain(Fp[1],S.gain[f][1],S.K[f][1],S.noise,S.sat)];
+    var sum=c[0].F+c[1].F;
+    o[f]={Fp:Fp,c:c,fh:c[0].F,ff:c[1].F,sum:sum,grf:sum*S.scale,y:sum>MINLOAD?(c[0].F*YP[0]+c[1].F*YP[1])/sum:NaN};
+  });
+  var tot=o.R.grf+o.L.grf;
+  o.xnet=tot>0.15*S.mass*G?S.d/2*(o.R.grf-o.L.grf)/tot:NaN;
+  var yr=o.R.y,yl=o.L.y;
+  if(isFinite(yr)&&isFinite(yl))o.ynet=(o.R.grf*yr+o.L.grf*yl)/tot;else if(isFinite(yr))o.ynet=yr;else if(isFinite(yl))o.ynet=yl;else o.ynet=NaN;
+  return o;
+}
+function autoScale(){
+  var sv=S.scen,nv=S.noise;S.scen='stand_open';S.noise=0;
+  var sr=0,sl=0,n=500;
+  for(var i=0;i<n;i++){var s=sample(i*0.02);sr+=s.R.sum;sl+=s.L.sum}
+  S.scen=sv;S.noise=nv;
+  var m=(sr+sl)/n;S.scale=m>0?S.mass*G/m:1;
+}
+
+/* ---------------- loop ---------------- */
+function pushSample(s){
+  buf.push(s);if(buf.length>600)buf.shift();
+  var ts=Math.round((s.t-S.tStart)*1000),tsL=Math.round((s.tL-S.tStart)*1000);
+  serR.push(ts+','+fmt(s.R.fh,2)+','+fmt(s.R.ff,2)+','+fmt(s.R.sum,2)+','+fmt(s.R.y,1));
+  serL.push(tsL+','+fmt(s.L.fh,2)+','+fmt(s.L.ff,2)+','+fmt(s.L.sum,2)+','+fmt(s.L.y,1));
+  if(serR.length>14){serR.shift();serL.shift()}
+  if(S.rec&&rec.length<8000)rec.push([ts,s.R.fh,s.R.ff,s.R.sum,s.R.y,s.L.fh,s.L.ff,s.L.sum,s.L.y,s.xnet]);
+}
+var last=performance.now(),fc=0;
+function frame(now){
+  var dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(S.running){
+    S.t+=dt*S.speed;var n=0;
+    while(S.next<=S.t&&n<60){pushSample(sample(S.next));S.next+=0.02;n++}
+    if(n>=60)S.next=S.t;
+  }
+  if($('#tab-sim').classList.contains('active')){drawAll();fc++;if(fc%5===0)updMetrics()}
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- drawing ---------------- */
+function css(n,d){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}
+function chart(id,o){
+  var cv=document.getElementById(id);if(!cv||!cv.clientWidth)return;
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  var fg=css('--fg','#222'),mut=css('--mut','#777'),ln=css('--line','#ddd');
+  var ml=46,mr=8,mt=20,mb=18,pw=w-ml-mr,ph=h-mt-mb,xmin=o.xmin,xmax=o.xmax,ymin=o.ymin,ymax=o.ymax;
+  if(ymin==null||ymax==null){
+    var mx=0;o.series.forEach(function(s){s.pts.forEach(function(p){if(isFinite(p[1]))mx=Math.max(mx,Math.abs(p[1]))})});
+    mx=Math.max(o.minSpan||10,mx*1.3);ymin=-mx;ymax=mx;
+  }
+  if(ymax===ymin)ymax=ymin+1;
+  var X=function(x){return ml+(x-xmin)/(xmax-xmin)*pw},Y=function(y){return mt+(1-(y-ymin)/(ymax-ymin))*ph};
+  c.font='11px system-ui,sans-serif';c.fillStyle=fg;c.textAlign='left';c.fillText(o.title||'',ml,12);
+  c.strokeStyle=ln;c.lineWidth=1;c.fillStyle=mut;c.textAlign='right';
+  for(var i=0;i<=4;i++){var yy=ymin+(ymax-ymin)*i/4;c.beginPath();c.moveTo(ml,Y(yy));c.lineTo(w-mr,Y(yy));c.stroke();c.fillText(Math.abs(yy)>=100?yy.toFixed(0):yy.toFixed(1),ml-4,Y(yy)+4)}
+  c.textAlign='center';
+  if(o.xlab){c.fillText(o.xlab[0],ml,h-4);c.fillText(o.xlab[1],w-mr-10,h-4)}
+  (o.lines||[]).forEach(function(l){
+    c.strokeStyle=l.color||mut;c.setLineDash([4,3]);c.beginPath();c.moveTo(ml,Y(l.y));c.lineTo(w-mr,Y(l.y));c.stroke();c.setLineDash([]);
+    c.fillStyle=l.color||mut;c.textAlign='left';c.fillText(l.label||'',ml+4,Y(l.y)-3);
+  });
+  o.series.forEach(function(s){
+    c.strokeStyle=s.color;c.fillStyle=s.color;c.lineWidth=s.w||1.8;c.setLineDash(s.dash||[]);
+    if(s.marker){s.pts.forEach(function(p){if(isFinite(p[1])){c.beginPath();c.arc(X(p[0]),Y(p[1]),4,0,6.2832);c.fill()}})}
+    else{
+      c.beginPath();var pen=false;
+      s.pts.forEach(function(p){
+        if(!isFinite(p[1])||p[0]<xmin){pen=false;return}
+        if(!pen){c.moveTo(X(p[0]),Y(p[1]));pen=true}else c.lineTo(X(p[0]),Y(p[1]));
+      });
+      c.stroke();
+    }
+    c.setLineDash([]);
+  });
+  var lx=ml+4,ly=mt+(o.lines&&o.lines.length?28:12);
+  c.textAlign='left';
+  o.series.forEach(function(s){if(!s.label)return;c.fillStyle=s.color;c.fillText(s.label,lx,ly);lx+=c.measureText(s.label).width+12});
+}
+var CR='#2f6fed',CL='#e8741a';
+function ser(fn,k){return buf.map(function(s){return[k==='L'?s.tL:s.t,fn(s)]})}
+function drawAll(){
+  if(!buf.length){return}
+  var tn=buf[buf.length-1].t,x0=tn-10,W=S.mass*G;
+  var xl=['-10 s',T('now','الآن')];
+  chart('cv_grf',{title:T('GRF: estimated (solid) vs true (dotted), N','GRF: المقدَّر (متصل) مقابل الحقيقي (منقّط)، N'),xmin:x0,xmax:tn,ymin:0,ymax:Math.round(W*1.4/50)*50+50,xlab:xl,
+    series:[{pts:ser(function(s){return s.R.grf}),color:CR,label:T('R est','يمين مقدّر')},{pts:ser(function(s){return s.L.grf},'L'),color:CL,label:T('L est','يسار مقدّر')},
+      {pts:ser(function(s){return s.FRt}),color:CR,dash:[2,3],w:1.2},{pts:ser(function(s){return s.FLt}),color:CL,dash:[2,3],w:1.2}]});
+  chart('cv_y',{title:T('Y COP per foot (mm)','COP‑Y لكل قدم (مم)'),xmin:x0,xmax:tn,ymin:-95,ymax:85,xlab:xl,
+    lines:[{y:-80,label:T('heel','كعب')},{y:70,label:T('forefoot','مقدّم')}],
+    series:[{pts:ser(function(s){return s.R.y}),color:CR,label:'R'},{pts:ser(function(s){return s.L.y},'L'),color:CL,label:'L'}]});
+  chart('cv_mv',{title:T('Raw sensor voltage (mV)','جهد الحساسات الخام (mV)'),xmin:x0,xmax:tn,ymin:0,ymax:3400,xlab:xl,
+    lines:[{y:3100,label:T('ADC limit','حد ADC'),color:css('--bad','#d33')}],
+    series:[{pts:ser(function(s){return s.R.c[0].mv}),color:CR,label:'R heel'},{pts:ser(function(s){return s.R.c[1].mv}),color:'#7fa7ff',label:'R fore'},
+      {pts:ser(function(s){return s.L.c[0].mv},'L'),color:CL,label:'L heel'},{pts:ser(function(s){return s.L.c[1].mv},'L'),color:'#f5b27a',label:'L fore'}]});
+  chart('cv_x',{title:T('Net COP x (mm): body side-to-side shift','COP الصافي x (مم): انزياح الجسم الجانبي'),xmin:x0,xmax:tn,ymin:null,ymax:null,minSpan:10,xlab:xl,
+    series:[{pts:ser(function(s){return s.xnet}),color:css('--ok','#1f9d55')}]});
+  drawMap();
+}
+var FOOT=(function(){
+  var r=[[0,-112],[27,-104],[33,-75],[31,-35],[37,5],[46,50],[52,90],[50,122],[36,143],[12,150]];
+  var l=r.slice(1).reverse().map(function(p){return[-p[0],p[1]]});
+  return r.concat([[0,154]],l);
+})();
+function drawMap(){
+  var cv=$('#map');if(!cv||!cv.clientWidth)return;
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  var fg=css('--fg','#222'),mut=css('--mut','#777'),ln=css('--line','#ddd'),sc=Math.min(w/(S.d+190),h/290),cx=w/2,cy=h/2+15*sc;
+  var X=function(x){return cx+x*sc},Y=function(y){return cy-y*sc};
+  var lst=buf[buf.length-1];
+  [['R',S.d/2],['L',-S.d/2]].forEach(function(fp){
+    var f=fp[0],xc=fp[1],n=FOOT.length,mid=function(a,b){return[(a[0]+b[0])/2,(a[1]+b[1])/2]};
+    var m0=mid(FOOT[n-1],FOOT[0]);
+    c.beginPath();c.moveTo(X(xc+m0[0]),Y(m0[1]));
+    for(var i=0;i<n;i++){var p=FOOT[i],m=mid(p,FOOT[(i+1)%n]);c.quadraticCurveTo(X(xc+p[0]),Y(p[1]),X(xc+m[0]),Y(m[1]))}
+    c.closePath();c.fillStyle=f==='R'?'rgba(47,111,237,.10)':'rgba(232,116,26,.10)';c.fill();c.strokeStyle=f==='R'?CR:CL;c.lineWidth=2;c.stroke();
+    c.fillStyle=fg;c.font='bold 13px system-ui';c.textAlign='center';c.fillText(f==='R'?T('Right','يمين'):T('Left','يسار'),X(xc),Y(172));
+    for(var k=0;k<2;k++){
+      var Fe=lst?lst[f].c[k].Fe:0,t=clamp(Fe/20,0,1);
+      c.beginPath();c.arc(X(xc),Y(YP[k]),5+10*t,0,6.2832);c.fillStyle='hsl('+(120-120*t)+',80%,50%)';c.fill();c.strokeStyle=fg;c.lineWidth=1;c.stroke();
+    }
+    if(lst&&isFinite(lst[f].y)){c.beginPath();c.arc(X(xc),Y(lst[f].y),4.5,0,6.2832);c.fillStyle='#000';c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}
+  });
+  c.strokeStyle=mut;c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(X(-S.d/2),Y(-125));c.lineTo(X(S.d/2),Y(-125));c.stroke();c.setLineDash([]);
+  c.fillStyle=mut;c.font='11px system-ui';c.textAlign='center';c.fillText('d = '+S.d+' mm',X(0),Y(-125)-4);
+  var tr=buf.slice(-150).filter(function(s){return isFinite(s.xnet)&&isFinite(s.ynet)});
+  if(tr.length>1){c.beginPath();tr.forEach(function(s,i){if(i)c.lineTo(X(s.xnet),Y(s.ynet));else c.moveTo(X(s.xnet),Y(s.ynet))});c.strokeStyle='rgba(214,69,69,.55)';c.lineWidth=2;c.stroke()}
+  if(lst&&isFinite(lst.xnet)&&isFinite(lst.ynet)){
+    var px=X(lst.xnet),py=Y(lst.ynet);c.strokeStyle=css('--bad','#d33');c.lineWidth=2.5;c.beginPath();c.moveTo(px-8,py);c.lineTo(px+8,py);c.moveTo(px,py-8);c.lineTo(px,py+8);c.stroke();
+  }
+}
+function pathStats(f){
+  var L=0,mn=1e9,mx=-1e9,pv=null,v;
+  buf.forEach(function(s){v=f(s);if(!isFinite(v)){pv=null;return}mn=Math.min(mn,v);mx=Math.max(mx,v);if(pv!==null)L+=Math.abs(v-pv);pv=v});
+  return{L:L,range:mx>=mn?mx-mn:NaN};
+}
+function mean(a,f){var s=0;a.forEach(function(x){s+=f(x)});return a.length?s/a.length:NaN}
+function updMetrics(){
+  if(buf.length<10)return;
+  var W=S.mass*G,l25=buf.slice(-25),w=buf.slice(-250);
+  var gR=mean(l25,function(s){return s.R.grf}),gL=mean(l25,function(s){return s.L.grf});
+  $('#m_pr').textContent=fmt(gR/W*100,0)+' %';$('#m_pl').textContent=fmt(gL/W*100,0)+' %';
+  var mR=mean(w,function(s){return s.R.grf}),mL=mean(w,function(s){return s.L.grf}),si=Math.abs(mR-mL)/(0.5*(mR+mL))*100;
+  var el=$('#m_si');el.textContent=fmt(si,1)+' %';el.className=si<=10?'ok':'bad';
+  var tE=mean(l25,function(s){return s.R.grf+s.L.grf}),tT=mean(l25,function(s){return s.FRt+s.FLt});
+  $('#m_grf').textContent=fmt(tE,0);$('#m_true').textContent=fmt(tT,0);
+  var er=tT>1?(tE-tT)/tT*100:NaN,e2=$('#m_err');e2.textContent=fmt(er,1)+' %';e2.className=Math.abs(er)<=15?'ok':'bad';
+  $('#m_scale').textContent='×'+fmt(S.scale,1);
+  var pr=pathStats(function(s){return s.R.y}),pl=pathStats(function(s){return s.L.y}),px=pathStats(function(s){return s.xnet});
+  $('#m_yr').textContent=fmt(pr.L,0);$('#m_yl').textContent=fmt(pl.L,0);$('#m_x').textContent=fmt(px.range,1);
+  var sat=lstSat();var b=$('#m_sat');b.style.display=sat?'inline-block':'none';b.textContent=T('ADC saturated','ADC مشبّع');
+  $('#m_state').textContent=S.running?T('● streaming','● يبث'):T('■ stopped','■ متوقف');
+  var sr=$('#serial'),lines=($('#s_ser').value==='L'?serL:serR);sr.textContent=lines.join('\n');sr.scrollTop=sr.scrollHeight;
+}
+function lstSat(){var s=buf[buf.length-1];return s&&(s.R.c[0].mv>=MVMAX||s.R.c[1].mv>=MVMAX||s.L.c[0].mv>=MVMAX||s.L.c[1].mv>=MVMAX)}
+
+/* ---------------- sim controls ---------------- */
+function bindRange(id,key,fn,fx){
+  var el=$('#'+id),out=$('#'+id+'v');
+  var upd=function(){var v=+el.value;S[key]=v;out.textContent=fx?fx(v):v;if(fn)fn()};
+  el.addEventListener('input',upd);upd();
+}
+function rescale(){if(S.auto)autoScale()}
+function clearData(){buf=[];rec=[];serR=[];serL=[]}
+function initSim(){
+  bindRange('s_mass','mass',rescale);bindRange('s_d','d');bindRange('s_cover','cover',rescale,function(v){return v.toFixed(3)});
+  bindRange('s_noise','noise');bindRange('s_asym','asym');bindRange('s_off','offMs');bindRange('s_speed','speed',null,function(v){return v+'×'});
+  $('#s_sat').addEventListener('change',function(e){S.sat=e.target.checked;rescale()});
+  $('#s_auto').addEventListener('change',function(e){S.auto=e.target.checked;if(S.auto)autoScale()});
+  $('#s_scen').addEventListener('change',function(e){S.scen=e.target.value;$('#asymRow').style.display=S.scen==='gait_asym'?'flex':'none';});
+  $('#b_start').addEventListener('click',function(){S.running=true;S.tStart=S.t;S.next=S.t;serR=['t_ms,F_heel,F_fore,GRF,yCOP_mm'];serL=serR.slice()});
+  $('#b_stop').addEventListener('click',function(){S.running=false;updMetrics()});
+  $('#b_reset').addEventListener('click',function(){clearData();S.t=0;S.next=0;S.tStart=0});
+  $('#b_scale').addEventListener('click',autoScale);
+  $('#b_rec').addEventListener('click',function(){S.rec=!S.rec;this.classList.toggle('on',S.rec);setRecLabel()});
+  $('#b_dl').addEventListener('click',function(){
+    var h='t_ms,R_heel_N,R_fore_N,R_GRF_N,R_yCOP_mm,L_heel_N,L_fore_N,L_GRF_N,L_yCOP_mm,xnet_mm\n';
+    var body=rec.map(function(r){return r.map(function(v,i){return i===0?v:fmt(v,i===4||i===8||i===9?1:2)}).join(',')}).join('\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h+body],{type:'text/csv'}));a.download='smart_insole_sim.csv';document.body.appendChild(a);a.click();a.remove();
+  });
+  $('#s_ser').addEventListener('change',updMetrics);
+  $('#asymRow').style.display='none';
+}
+function setRecLabel(){$('#b_rec').innerHTML=S.rec?'<en>Record: ON</en><ar>التسجيل: يعمل</ar>':'<en>Record: off</en><ar>التسجيل: مطفأ</ar>'}
+
+/* ---------------- components ---------------- */
+var BOM=[
+ {en:'ESP32 DevKit V1 (30-pin)',ar:'متحكم ESP32 DevKit V1 (30 منفذ)',q:2,c:16000,on:true,note:['Bluetooth + 12-bit ADC','بلوتوث + ADC بدقة 12 بت']},
+ {en:'FSR 402 pressure sensor',ar:'حساس ضغط FSR 402',q:4,c:68000,on:true,note:['Ø12.7 mm, ≈0.2–20 N','قطر 12.7 مم، ≈0.2–20 N']},
+ {en:'LiPo 3.7V 600 mAh + TP4056',ar:'بطارية LiPo 3.7V 600mAh + TP4056',q:2,c:12000,on:true,note:['Protected charger','شاحن بحماية']},
+ {en:'Medical insole (pair)',ar:'نعل طبي (زوج)',q:1,c:5000,on:true,note:['Silicone / foam','سيليكون / إسفنج']},
+ {en:'10 kΩ resistors, wires, ankle box',ar:'مقاومات 10kΩ وأسلاك وعلبة كاحل',q:1,c:8000,on:true,note:['4 resistors, stranded wire','4 مقاومات، أسلاك متعددة الشعيرات']},
+ {en:'Boost converter 3.7→5 V (est.)',ar:'مبدّل رافع 3.7→5V (تقدير)',q:2,c:6000,on:true,note:['Feeds VIN (new)','يغذّي VIN (جديد)']},
+ {en:'Spare FSR sensors',ar:'حساسات FSR احتياطية',q:2,c:34000,on:true,note:['FSRs are fragile (new)','الحساسات هشّة (جديد)']},
+ {en:'Consumables (est.)',ar:'مستهلكات (تقدير)',q:1,c:10000,on:true,note:['Rubber discs, tape, solder, 100 nF','أقراص مطاط، شريط، لحام، مكثفات 100nF']},
+ {en:'MPU6050 IMU (optional)',ar:'حساس حركة MPU6050 (اختياري)',q:2,c:7000,on:false,note:['Ankle angles, future work','زوايا الكاحل، عمل مستقبلي']}
+];
+function renderBom(){
+  var h='<tr><th></th><th>'+T('Component','المكوّن')+'</th><th>'+T('Qty','الكمية')+'</th><th>'+T('Cost (IQD)','الكلفة (د.ع)')+'</th><th>'+T('Note','ملاحظة')+'</th></tr>';
+  BOM.forEach(function(b,i){h+='<tr><td><input type="checkbox" data-i="'+i+'"'+(b.on?' checked':'')+'></td><td>'+T(b.en,b.ar)+'</td><td>'+b.q+'</td><td class="ltr">'+b.c.toLocaleString('en-US')+'</td><td>'+T(b.note[0],b.note[1])+'</td></tr>'});
+  $('#bom').innerHTML=h;
+  $$('#bom input').forEach(function(e){e.addEventListener('change',function(){BOM[+e.dataset.i].on=e.checked;calcBom()})});
+  calcBom();
+}
+function calcBom(){
+  var tot=0;BOM.forEach(function(b){if(b.on)tot+=b.c});
+  var m=Math.max(1,+$('#members').value||1);
+  $('#bomTotal').textContent=tot.toLocaleString('en-US');$('#bomEach').textContent=Math.round(tot/m).toLocaleString('en-US');
+}
+
+/* ---------------- wiring ---------------- */
+function updWire(){
+  var f1=+$('#w_f1').value,f2=+$('#w_f2').value,vb=+$('#w_batt').value,direct=$('#w_power').value==='direct';
+  $('#w_f1v').textContent=f1.toFixed(1)+' N';$('#w_f2v').textContent=f2.toFixed(1)+' N';$('#w_battv').textContent=vb.toFixed(2)+' V';
+  var c1=chain(f1,100,0.01,0,true),c2=chain(f2,100,0.01,0,true);
+  var R1=100*c1.Fe>0.001?1e6/(100*c1.Fe):1e9,R2=100*c2.Fe>0.001?1e6/(100*c2.Fe):1e9;
+  $('#svg_v1').textContent='Vout='+(c1.mv/1000).toFixed(2)+' V → ADC '+c1.counts;$('#svg_v2').textContent='Vout='+(c2.mv/1000).toFixed(2)+' V → ADC '+c2.counts;
+  var rs=function(r){return r>1e6?'>1 MΩ':(r>=1000?(r/1000).toFixed(1)+' kΩ':r.toFixed(0)+' Ω')};
+  $('#svg_r1').textContent='R_FSR = '+rs(R1);$('#svg_r2').textContent='R_FSR = '+rs(R2);
+  var vin=direct?vb:5,ldo=vin-1.1,ok=ldo>=3.3;
+  $('#svg_vin').textContent='VIN = '+vin.toFixed(2)+' V';
+  var pw=$('#svg_pw');pw.textContent=ok?T('3.3 V regulator OK (≈'+ldo.toFixed(2)+' V headroom)','منظّم 3.3V سليم (هامش ≈'+ldo.toFixed(2)+' V)'):T('BROWNOUT: regulator output ≈ '+Math.max(0,ldo).toFixed(2)+' V < 3.3 V','انهيار جهد: خرج المنظّم ≈ '+Math.max(0,ldo).toFixed(2)+' V < 3.3V');
+  pw.style.fill=ok?css('--ok','#1f9d55'):css('--bad','#d33');
+  var o='';
+  [[f1,c1,R1,'heel'],[f2,c2,R2,'fore']].forEach(function(x){
+    o+=x[3]+':  F='+x[0].toFixed(1)+' N  →  G='+(1e6/x[2]).toFixed(0)+' µS  →  Vout='+(x[1].mv/1000).toFixed(3)+' V  →  ADC='+x[1].counts+(x[1].mv>=MVMAX?'  [ADC SATURATED]':'')+'\n';
+  });
+  o+='\nADC limit: Vout ≤ 3.1 V  ⇒  R_FSR ≥ 645 Ω  ⇒  G ≤ 1550 µS  ⇒  F ≈ 15.5 N (gain 100 µS/N)';
+  $('#w_out').textContent=o;
+}
+
+/* ---------------- math ---------------- */
+function updMath(){
+  var F=+$('#a_f').value,g=+$('#a_g').value,K=+$('#a_k').value;
+  $('#a_fv').textContent=F.toFixed(1)+' N';$('#a_gv').textContent=g;$('#a_kv').textContent=K.toFixed(4);
+  var c=chain(F,g,K,0,true),G1=g*c.Fe,Rf=G1>0.001?1e6/G1:1e9,m=Math.min(c.mv,MVMAX);
+  $('#a_out').textContent=
+    'F_patch      = '+F.toFixed(2)+' N   (effective after saturation: '+c.Fe.toFixed(2)+' N)\n'+
+    'G            = gain·F_eff = '+G1.toFixed(0)+' µS\n'+
+    'R_FSR        = 1e6/G = '+(Rf>1e6?'>1 MΩ':Rf.toFixed(0)+' Ω')+'\n'+
+    'Vout         = 3.3·10k/(R+10k) = '+(c.mv/1000).toFixed(3)+' V\n'+
+    'ADC (12-bit) = '+c.counts+'\n'+
+    '--- firmware ---\n'+
+    'mV (clipped) = '+m.toFixed(0)+(c.mv>MVMAX?'   <-- ADC limit reached':'')+'\n'+
+    'R_FSR        = 10000·(3300−mV)/mV = '+(c.mv>=MVMIN?(RF*((3300-m)/m)).toFixed(0)+' Ω':'no load')+'\n'+
+    'F estimate   = K·G = '+c.F.toFixed(2)+' N   (error '+(F>0?((c.F-F)/F*100).toFixed(1):'0')+' %)';
+  var h=+$('#b_h').value,f=+$('#b_f').value;$('#b_hv').textContent=h.toFixed(1)+' N';$('#b_fv').textContent=f.toFixed(1)+' N';
+  var s=h+f,y=s>MINLOAD?(h*YP[0]+f*YP[1])/s:NaN;
+  $('#b_out').textContent='GRF* = '+s.toFixed(2)+' N (patch sum)\ny_COP = ('+h.toFixed(1)+'·(−80) + '+f.toFixed(1)+'·(70)) / '+s.toFixed(1)+' = '+(isFinite(y)?y.toFixed(1)+' mm':'nan (load < '+MINLOAD+' N)');
+  $('#b_mark').style.insetInlineStart=isFinite(y)?(((y+80)/150)*100)+'%':'-10%';
+  var R=+$('#c_r').value,L=+$('#c_l').value,d=+$('#c_d').value;$('#c_rv').textContent=R+' N';$('#c_lv').textContent=L+' N';$('#c_dv').textContent=d+' mm';
+  var t=R+L,si=t>0?Math.abs(R-L)/(0.5*t)*100:NaN,xn=t>0?d/2*(R-L)/t:NaN;
+  $('#c_out').textContent='%BW (R,L)  = '+(R/(t||1)*100).toFixed(1)+' % , '+(L/(t||1)*100).toFixed(1)+' %   (of total)\nx_net        = d/2·(R−L)/(R+L) = '+fmt(xn,1)+' mm\nSI           = |R−L| / (0.5·(R+L)) = '+fmt(si,1)+' %   ('+(si<=10?'≈ symmetric':'asymmetric')+')';
+  var mm=+$('#d_m').value,ar=+$('#d_a').value;$('#d_mv').textContent=mm+' kg';$('#d_av').textContent=ar+' cm²';
+  var patch=Math.PI*0.635*0.635,foot=mm*G/2,heel=foot*0.55,share=Math.min(1,patch/ar),Fp=heel*share;
+  $('#d_out').textContent='Sensor area  = π·0.635² = '+patch.toFixed(2)+' cm²\nFoot load     = m·g/2 = '+foot.toFixed(0)+' N ; heel ≈ 55 % = '+heel.toFixed(0)+' N\nPatch share   = '+patch.toFixed(2)+'/'+ar+' = '+(share*100).toFixed(1)+' %  →  sensor sees ≈ '+Fp.toFixed(1)+' N\nSensor range  ≈ 0.2–20 N  →  '+(Fp<=20?'inside range':'OVERLOAD')+'\nThe sensor measures a SAMPLE of the load: a per-subject scale factor s ≈ '+(1/share).toFixed(0)+' is needed to estimate GRF.';
+}
+
+/* ---------------- calibration ---------------- */
+var calK=0.01;
+function calRows(){
+  var v=$('#c_sens').value,f=v.charAt(0),i=+v.charAt(1),g=S.gain[f][i],hy=$('#c_hyst').checked;
+  var ms=$$('.cw').filter(function(x){return x.checked}).map(function(x){return+x.dataset.m});
+  return ms.map(function(m){
+    var F=m*G,a=chain(F,g,1,S.noise,S.sat),b=chain(F,g*1.08,1,S.noise,S.sat);
+    return{m:m,F:F,G:a.F,Gu:b.F,mv:a.mv,hy:hy};
+  });
+}
+function fitK(rows){var a=0,b=0;rows.forEach(function(r){a+=r.F*r.G;b+=r.G*r.G});return b>0?a/b:0.01}
+function calcCal(){
+  var rows=calRows();if(!rows.length){$('#c_tbl').innerHTML='';$('#c_stat').textContent='';return}
+  var K=fitK(rows);calK=K;
+  var hy=$('#c_hyst').checked,mx=0,sr=0,st=0,mF=0;rows.forEach(function(r){mF+=r.F});mF/=rows.length;
+  var h='<tr><th>m (kg)</th><th>F (N)</th><th>mV</th><th>G (µS)</th><th>K·G (N)</th><th>'+T('Error','الخطأ')+'</th>'+(hy?'<th>'+T('Unload K·G','K·G تفريغ')+'</th>':'')+'</tr>';
+  rows.forEach(function(r){
+    var p=K*r.G,e=(p-r.F)/r.F*100;mx=Math.max(mx,Math.abs(e));sr+=(r.F-p)*(r.F-p);st+=(r.F-mF)*(r.F-mF);
+    h+='<tr><td>'+r.m+'</td><td>'+r.F.toFixed(1)+'</td><td>'+r.mv.toFixed(0)+'</td><td>'+r.G.toFixed(0)+'</td><td>'+p.toFixed(1)+'</td><td class="'+(Math.abs(e)<=15?'ok':'bad')+'">'+e.toFixed(1)+' %</td>'+(hy?'<td>'+(K*r.Gu).toFixed(1)+'</td>':'')+'</tr>';
+  });
+  $('#c_tbl').innerHTML=h;
+  var r2=st>0?1-sr/st:1;
+  $('#c_stat').textContent='K_fit = '+K.toFixed(5)+' N/µS   (1/K = '+(1/K).toFixed(1)+' µS/N)\nR² = '+r2.toFixed(4)+'   max |error| = '+mx.toFixed(1)+' %   '+(mx<=15?'(within 10–15 % target)':'(OUT of target: check weights / saturation)');
+  var pts=rows.map(function(r){return[r.F,K*r.G]}),mxF=Math.max(55,rows[rows.length-1].F*1.1);
+  chart('cv_cal',{title:T('Estimated vs true force (N)','القوة المقدَّرة مقابل الحقيقية (N)'),xmin:0,xmax:mxF,ymin:0,ymax:mxF,
+    series:[{pts:[[0,0],[mxF,mxF]],color:css('--mut','#777'),dash:[4,3],w:1.2,label:T('ideal','مثالي')},{pts:pts,color:CR,marker:true,label:T('measured','المقاس')}]});
+}
+function autoCal(){
+  ['R','L'].forEach(function(f){[0,1].forEach(function(i){
+    var a=0,b=0;[0.5,1,1.5,2].forEach(function(m){var F=m*G,g=chain(F,S.gain[f][i],1,0,S.sat).F;a+=F*g;b+=g*g});
+    S.K[f][i]=a/b;
+  })});
+  rescale();calcCal();
+}
+
+/* ---------------- language / static render ---------------- */
+function fillSelect(id,items){
+  var el=$('#'+id),v=el.value;el.innerHTML=items.map(function(x){return'<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');
+  if(v)el.value=v;
+}
+function renderStatic(){
+  fillSelect('s_scen',[['stand_open',T('Standing – eyes open','وقوف – عينان مفتوحتان')],['stand_closed',T('Standing – eyes closed','وقوف – عينان مغلقتان')],['gait',T('Normal walking','مشي طبيعي')],['gait_asym',T('Asymmetric walking (limp)','مشي غير متماثل (عرج)')]]);
+  fillSelect('s_ser',[['R',T('Right foot','القدم اليمنى')],['L',T('Left foot','القدم اليسرى')]]);
+  fillSelect('w_power',[['boost',T('LiPo → boost 5 V → VIN (correct)','LiPo ← رافع 5V ← VIN (الصحيح)')],['direct',T('LiPo directly → VIN (wrong)','LiPo مباشرة ← VIN (خطأ)')]]);
+  fillSelect('c_sens',[['R0',T('Right – heel','يمين – كعب')],['R1',T('Right – forefoot','يمين – مقدّم')],['L0',T('Left – heel','يسار – كعب')],['L1',T('Left – forefoot','يسار – مقدّم')]]);
+  renderBom();setRecLabel();updWire();updMath();calcCal();
+  if(buf.length)updMetrics();
+}
+function setLang(l){
+  lang=l;document.body.className=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  $('#langBtn').textContent=l==='ar'?'English':'العربية';renderStatic();
+}
+$('#langBtn').addEventListener('click',function(){setLang(lang==='en'?'ar':'en')});
+$$('#nav button').forEach(function(b){b.addEventListener('click',function(){
+  $$('#nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+  $$('.tab').forEach(function(t){t.classList.remove('active')});$('#tab-'+b.dataset.tab).classList.add('active');
+  if(b.dataset.tab==='cal')calcCal();
+  window.scrollTo(0,0);
+})});
+['w_f1','w_f2','w_batt','w_power'].forEach(function(id){$('#'+id).addEventListener('input',updWire)});
+['a_f','a_g','a_k','b_h','b_f','c_r','c_l','c_d','d_m','d_a'].forEach(function(id){$('#'+id).addEventListener('input',updMath)});
+['c_sens','c_hyst'].forEach(function(id){$('#'+id).addEventListener('change',calcCal)});
+$$('.cw').forEach(function(x){x.addEventListener('change',calcCal)});
+$('#c_re').addEventListener('click',calcCal);
+$('#c_apply').addEventListener('click',function(){var v=$('#c_sens').value;S.K[v.charAt(0)][+v.charAt(1)]=calK;rescale()});
+$('#c_auto').addEventListener('click',autoCal);
+$('#members').addEventListener('input',calcBom);
+window.addEventListener('resize',function(){if($('#tab-cal').classList.contains('active'))calcCal()});
+
+initSim();autoScale();renderStatic();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
